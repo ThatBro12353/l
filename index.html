@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>99 Nights in the Forest</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/examples/js/controls/PointerLockControls.js"></script>
+
+<script>
+  // Scene and camera
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87CEEB); // sky blue
+
+  const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+  );
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // Ground
+  const groundGeometry = new THREE.PlaneGeometry(50, 50);
+  const groundMaterial = new THREE.MeshPhongMaterial({ color: 0x228B22 });
+  const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0;
+  scene.add(ground);
+
+  // Pillar for testing
+  const pillarGeometry = new THREE.BoxGeometry(1, 5, 1);
+  const pillarMaterial = new THREE.MeshPhongMaterial({ color: 0x000000 });
+  const pillar = new THREE.Mesh(pillarGeometry, pillarMaterial);
+  pillar.position.set(0, 2.5, -5);
+  scene.add(pillar);
+
+  // Lighting
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(5, 10, 7);
+  scene.add(light);
+
+  const ambientLight = new THREE.AmbientLight(0x404040); // soft light
+  scene.add(ambientLight);
+
+  // PointerLockControls for first-person movement
+  const controls = new THREE.PointerLockControls(camera, document.body);
+  scene.add(controls.getObject());
+  controls.getObject().position.set(0, 1.6, 5); // start above ground
+
+  document.body.addEventListener('click', () => {
+    controls.lock();
+  });
+
+  // Movement variables
+  const move = { forward: false, backward: false, left: false, right: false };
+  const velocity = new THREE.Vector3();
+  const speed = 5;
+
+  document.addEventListener('keydown', (e) => {
+    switch(e.code){
+      case 'KeyW': move.forward = true; break;
+      case 'KeyS': move.backward = true; break;
+      case 'KeyA': move.left = true; break;
+      case 'KeyD': move.right = true; break;
+    }
+  });
+
+  document.addEventListener('keyup', (e) => {
+    switch(e.code){
+      case 'KeyW': move.forward = false; break;
+      case 'KeyS': move.backward = false; break;
+      case 'KeyA': move.left = false; break;
+      case 'KeyD': move.right = false; break;
+    }
+  });
+
+  // Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Animate loop
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const delta = clock.getDelta();
+    velocity.x = 0;
+    velocity.z = 0;
+
+    if(move.forward) velocity.z -= speed * delta;
+    if(move.backward) velocity.z += speed * delta;
+    if(move.left) velocity.x -= speed * delta;
+    if(move.right) velocity.x += speed * delta;
+
+    controls.moveRight(velocity.x);
+    controls.moveForward(velocity.z);
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+</script>
+</body>
+</html>
